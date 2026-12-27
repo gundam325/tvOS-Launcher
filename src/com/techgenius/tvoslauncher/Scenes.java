@@ -1960,7 +1960,7 @@ public final class Scenes {
 
             Spec sp = ls.spec;
             if (!classicClockOnlyMode) {
-                android.content.SharedPreferences live = ctx.getSharedPreferences("live_wallpaper", Context.MODE_PRIVATE);
+                android.content.SharedPreferences live = getContext().getSharedPreferences("live_wallpaper", Context.MODE_PRIVATE);
                 String liveMode = live.getString("mode", "off");
                 boolean liveBackground = !"off".equals(liveMode);
                 // Let the launcher video/effects layer show through while retaining scene clock and shade.
