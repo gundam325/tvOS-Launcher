@@ -1452,7 +1452,7 @@ public class MainActivity extends Activity {
         liveVideoView.setVideoUri(video ? uri : null);
         liveVideoView.setVisibility(video ? View.VISIBLE : View.GONE);
         wallView.setVisibility(video ? View.GONE : View.VISIBLE);
-        liveEffectsView.setMode(video ? "off" : mode);
+        liveEffectsView.setMode(video || "video".equals(mode) ? "off" : mode);
         if (resumed) {
             if (video) liveVideoView.resumePlayback();
             else liveVideoView.pausePlayback();
