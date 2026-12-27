@@ -1,4 +1,3 @@
-
 name: Build ZINK tvOS Launcher
 
 on:
@@ -35,13 +34,35 @@ jobs:
             "platforms;android-34"
 
       - name: Build APK
+        env:
+          VERSION_CODE: '20'
+          VERSION_NAME: '2.5.1'
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASS: ${{ secrets.RELEASE_KEYSTORE_PASS }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
         run: |
           chmod +x build.sh
+
+          # Use the existing private release certificate when repository secrets are configured.
+          # Never generate a new release key in CI: that would break in-place APK updates.
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/tvos-release.keystore"
+            export RELEASE_KEYSTORE="$RUNNER_TEMP/tvos-release.keystore"
+            echo "Using configured release signing key"
+          else
+            echo "::warning::Release signing secrets are not configured. This build will use a runner-local debug key and may NOT update an installed APK."
+          fi
+
           ./build.sh
+
+      - name: Verify APK metadata and signature
+        run: |
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/tvos-home.apk | head -n 1
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs build/tvos-home.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZINK-tvOS-Launcher
+          name: ZINK-tvOS-Launcher-v2.5.1
           path: build/tvos-home.apk
           if-no-files-found: error
