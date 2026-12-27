@@ -1006,6 +1006,19 @@ public class SettingsActivity extends Activity {
                     selectSection(LOOK_SCENES, true, 1);
                 });
 
+        section("LIVE WALLPAPER");
+        row("Live wallpaper mode",
+                () -> liveWallpaperModeLabel(),
+                () -> cycleLiveWallpaperMode());
+        row("Choose local video (MP4)",
+                () -> getSharedPreferences("live_wallpaper", MODE_PRIVATE).getString("video_uri", null) == null
+                        ? "Internal storage or USB"
+                        : "Local video selected",
+                () -> openLiveWallpaperVideoPicker());
+        row("Preview Android live wallpaper",
+                () -> "Open the system wallpaper preview",
+                () -> openSystemLiveWallpaperPreview());
+
         section(I18n.resourceString(SettingsActivity.this, R.string.text_home_screen_widgets));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_home_screen_widget_settings),
                 () -> (HomeDashboard.isEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off)) + "  ›",
@@ -6488,9 +6501,86 @@ public class SettingsActivity extends Activity {
         super.onPause();
     }
 
+    private static final int REQ_LIVE_WALLPAPER_VIDEO = 947;
+
+    private String liveWallpaperModeLabel() {
+        String mode = getSharedPreferences("live_wallpaper", MODE_PRIVATE).getString("mode", "off");
+        if ("video".equals(mode)) return "Video wallpaper";
+        if ("rain".equals(mode)) return "Rain";
+        if ("snow".equals(mode)) return "Snow";
+        if ("fog".equals(mode)) return "Fog";
+        if ("aurora".equals(mode)) return "Aurora";
+        if ("embers".equals(mode)) return "Embers";
+        return "Off";
+    }
+
+    private void cycleLiveWallpaperMode() {
+        String[] modes = {"off", "video", "rain", "snow", "fog", "aurora", "embers"};
+        android.content.SharedPreferences sp = getSharedPreferences("live_wallpaper", MODE_PRIVATE);
+        String current = sp.getString("mode", "off");
+        int index = 0;
+        for (int i = 0; i < modes.length; i++) if (modes[i].equals(current)) index = i;
+        String next = modes[(index + 1) % modes.length];
+        sp.edit().putString("mode", next)
+                .putString("system_effect", ("video".equals(next) || "off".equals(next)) ? "aurora" : next)
+                .apply();
+        if ("video".equals(next) && sp.getString("video_uri", null) == null) {
+            openLiveWallpaperVideoPicker();
+        }
+        refreshAll();
+    }
+
+    private void openLiveWallpaperVideoPicker() {
+        try {
+            Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            pick.addCategory(Intent.CATEGORY_OPENABLE);
+            pick.setType("video/*");
+            pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(pick, REQ_LIVE_WALLPAPER_VIDEO);
+        } catch (Exception e) {
+            showStatusMsg("Could not open the video picker on this TV.");
+        }
+    }
+
+    private void openSystemLiveWallpaperPreview() {
+        String mode = getSharedPreferences("live_wallpaper", MODE_PRIVATE).getString("mode", "aurora");
+        if ("off".equals(mode) || "video".equals(mode)) mode = "aurora";
+        getSharedPreferences("live_wallpaper", MODE_PRIVATE).edit().putString("system_effect", mode).apply();
+        android.content.ComponentName component = new android.content.ComponentName(this, LiveWallpaperService.class);
+        try {
+            Intent preview = new Intent(android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
+            preview.putExtra(android.app.WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component);
+            startActivity(preview);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER));
+            } catch (Exception ignored) {
+                showStatusMsg("This Android TV does not provide a live wallpaper picker.");
+            }
+        }
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_LIVE_WALLPAPER_VIDEO) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                android.net.Uri uri = data.getData();
+                try {
+                    int flags = data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION;
+                    getContentResolver().takePersistableUriPermission(uri, flags);
+                } catch (Exception ignored) {
+                    // Some vendor document providers issue temporary, non-persistable grants.
+                }
+                getSharedPreferences("live_wallpaper", MODE_PRIVATE).edit()
+                        .putString("video_uri", uri.toString())
+                        .putString("mode", "video")
+                        .apply();
+                showStatusMsg("Local video wallpaper selected.");
+            }
+            refreshAll();
+            return;
+        }
         CustomMedia.onActivityResult(requestCode, resultCode, data);
     }
 
