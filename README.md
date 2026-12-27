@@ -44,6 +44,10 @@ A fast, lightweight, tvOS 26 & macOS–inspired home screen for Android TV & Goo
   - **Single & Multi-Wallpaper**: Unlimited wallpaper selection from internal storage or USB drives, custom foreground PNG cutouts, and an optional **Max Native Resolution** mode (`Settings → Appearance & Scenes`) for local and Reddit wallpapers.
   - **Folder Shuffle & Reddit Wallpapers**: Cycle through folders or high-res subreddits with `1–60 minute` intervals and instant "Next Wallpaper" skip.
 
+- **Live Wallpaper Engine (Local Video + Animated Effects + Android WallpaperService)**
+  - Looping, muted local MP4 wallpapers from internal storage or USB, rendered behind the launcher UI and available in the Android system wallpaper preview.
+  - Lightweight Rain, Snow, Fog, Aurora, and Embers effects, with Android system wallpaper preview support.
+  - Pauses or releases playback when hidden; optimized for 1–2 GB TV boxes. Disabled by default. See [Live Wallpaper documentation](docs/live-wallpaper.md).
 - **Universal Continue Watching (Enabled by Default)**
   - Enabled out-of-the-box for installed media apps (YouTube, SmartTube, Netflix, Prime Video, Disney+, Apple TV+, HBO Max, Stremio, Nuvio, Lampa, and TV channels) via `TvContract` EPG / Watch Next / Preview channels, `MediaSessionManager`, and notifications, with dock-linked filtering and Stremio/Nuvio popups.
 
@@ -188,6 +192,7 @@ adb shell am start -n com.techgenius.tvoslauncher/.MainActivity
 | **[Features](docs/features.md)** | Detailed breakdown of launcher features |
 | **[Install and set up](docs/install.md)** | Setting as default home screen, ADB permissions, and troubleshooting |
 | **[Presentation mode](docs/presentation.md)** | Sending images, videos, and web pages from a browser |
+| **[Live Wallpaper](docs/live-wallpaper.md)** | Local MP4 wallpapers, animated effects, system wallpaper service, and low-memory guidance |
 | **[Architecture](docs/architecture.md)** | Code map, zero-dependency build pipeline, and performance design |
 | **[Contributing](CONTRIBUTING.md)** | Workflow, code style, design and performance guidelines |
 
