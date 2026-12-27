@@ -176,6 +176,8 @@ public class MainActivity extends Activity {
 
     FrameLayout root;
     ImageView wallView;
+    LiveWallpaperVideoView liveVideoView;
+    LiveWallpaperEffectsView liveEffectsView;
     /** Top shelf carousel: two crossfading backdrops + info panel. */
     ImageView heroBack, heroFront;
     View heroScrim, shade;
@@ -482,6 +484,7 @@ public class MainActivity extends Activity {
         }
         resumed = true;
         activeInstance = this;
+        syncLiveWallpaper();
         clearLaunchDim();
         boolean resumedFromBackground = wasStopped;
         wasStopped = false;
@@ -643,6 +646,8 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         resumed = false;
+        if (liveVideoView != null) liveVideoView.release();
+        if (liveEffectsView != null) liveEffectsView.stop();
         if (ambientShowcase && (android.os.SystemClock.uptimeMillis() - ambientEnterTime > 1000L)) {
             exitAmbientShowcase();
         }
@@ -690,6 +695,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (liveVideoView != null) liveVideoView.release();
+        if (liveEffectsView != null) liveEffectsView.stop();
         detachNotificationsPanel();
         AllAppsOverlay.dismiss();
         PinLock.dismissActive();
@@ -725,6 +732,9 @@ public class MainActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackground(null);
 
+        liveVideoView = new LiveWallpaperVideoView(this);
+        root.addView(liveVideoView, match());
+
         // One ambient wallpaper for every app. It is drawn tiny and upscaled, so it is already
         // soft; a slow drift keeps it alive without a per-frame blur on this weak GPU.
         wallView = new ImageView(this);
@@ -735,8 +745,12 @@ public class MainActivity extends Activity {
         }
         root.addView(wallView, match());
 
+        liveEffectsView = new LiveWallpaperEffectsView(this);
+        root.addView(liveEffectsView, match());
+
         sceneHome = new SceneHome(this);
         root.addView(sceneHome.sceneView, match());
+        syncLiveWallpaper();
 
         heroBack = heroLayer();
         heroFront = heroLayer();
@@ -1420,6 +1434,29 @@ public class MainActivity extends Activity {
     java.util.concurrent.FutureTask<Bitmap> wallPrefetch;
     String wallPrefetchStyle;
 
+    /** Applies local video/effect wallpaper without changing the existing static wallpaper engine. */
+    private void syncLiveWallpaper() {
+        if (liveVideoView == null || liveEffectsView == null || wallView == null) return;
+        android.content.SharedPreferences live = getSharedPreferences("live_wallpaper", MODE_PRIVATE);
+        String mode = live.getString("mode", "off");
+        String rawUri = live.getString("video_uri", null);
+        android.net.Uri uri = null;
+        try { if (rawUri != null && !rawUri.isEmpty()) uri = android.net.Uri.parse(rawUri); }
+        catch (Exception ignored) {}
+        boolean video = "video".equals(mode) && uri != null;
+        liveVideoView.setVideoUri(uri);
+        liveVideoView.setVisibility(video ? View.VISIBLE : View.GONE);
+        wallView.setVisibility(video ? View.GONE : View.VISIBLE);
+        liveEffectsView.setMode(video ? "off" : mode);
+        if (resumed) {
+            if (video) liveVideoView.resumePlayback();
+            else liveVideoView.pausePlayback();
+            liveEffectsView.start();
+        } else {
+            liveVideoView.pausePlayback();
+            liveEffectsView.stop();
+        }
+    }
     void setWallpaper(String style) {
         Bitmap wp = null;
         if (wallPrefetch != null && style.equals(wallPrefetchStyle)) {
