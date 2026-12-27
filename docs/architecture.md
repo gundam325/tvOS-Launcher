@@ -12,6 +12,8 @@ source (Nayuki, MIT) under `src/io/nayuki/qrcodegen`.
 
 | Path | Responsibility |
 |---|---|
+| `LiveWallpaperVideoView.java`, `LiveWallpaperEffectsView.java` | Local looping video surface and low-cost Canvas effects, paused with the launcher lifecycle |
+| `LiveWallpaperService.java` | Optional Android WallpaperService for local video and animated effects |
 | `MainActivity.java` | Home screen: grid/dock, focus & move, launch zoom, carousel (Continue Watching + news + recommendations), status row, Liquid Glass, Control Center (incl. Memory/Clean), profile switcher, idle mode, menus |
 | `SetupActivity.java` | First-time setup pages (Apple-style, one question per page) |
 | `SettingsActivity.java` | All settings, tvOS list layout |
