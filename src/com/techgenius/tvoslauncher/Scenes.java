@@ -1873,13 +1873,16 @@ public final class Scenes {
         }
 
         private Bitmap.Config frameBitmapConfig() {
-            return (classicClockOnlyMode || CustomMedia.isMaxResolutionWallpaperEnabled(getContext()))
+            android.content.SharedPreferences live = getContext().getSharedPreferences("live_wallpaper", Context.MODE_PRIVATE);
+            boolean liveEnabled = !"off".equals(live.getString("mode", "off"));
+            return (classicClockOnlyMode || liveEnabled || CustomMedia.isMaxResolutionWallpaperEnabled(getContext()))
                     ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
         }
 
         private String buildFrameKey(Context ctx, String sceneId, int fw, int fh) {
             int cSlot = Math.max(1, customSlotFromId(baseSceneId(sceneId)));
             return sceneId + "|" + lockScreenMode + "|" + classicClockOnlyMode + "|"
+                    + ctx.getSharedPreferences("live_wallpaper", Context.MODE_PRIVATE).getString("mode", "off") + "|"
                     + CustomMedia.isMaxResolutionWallpaperEnabled(ctx) + "|"
                     + isSmallClockEnabled(ctx) + "|"
                     + formatTime(ctx) + "|"
@@ -1957,8 +1960,11 @@ public final class Scenes {
 
             Spec sp = ls.spec;
             if (!classicClockOnlyMode) {
-                // 1. Background image (center-crop)
-                drawCenterCrop(canvas, ls.bg, w, h);
+                android.content.SharedPreferences live = ctx.getSharedPreferences("live_wallpaper", Context.MODE_PRIVATE);
+                String liveMode = live.getString("mode", "off");
+                boolean liveBackground = !"off".equals(liveMode);
+                // Let the launcher video/effects layer show through while retaining scene clock and shade.
+                if (!liveBackground) drawCenterCrop(canvas, ls.bg, w, h);
 
                 // 2. Scene shade gradient
                 if ("water".equals(sp.id)) {
