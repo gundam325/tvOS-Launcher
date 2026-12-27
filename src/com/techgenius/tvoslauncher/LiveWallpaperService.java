@@ -92,6 +92,11 @@ public final class LiveWallpaperService extends WallpaperService {
             }
         }
 
+        @Override public void onSurfaceDestroyed(SurfaceHolder holder) {
+            releaseVideo();
+            super.onSurfaceDestroyed(holder);
+        }
+
         private void draw() {
             SurfaceHolder holder = getSurfaceHolder();
             Canvas canvas = null;
