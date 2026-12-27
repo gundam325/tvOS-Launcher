@@ -45,7 +45,7 @@ A fast, lightweight, tvOS 26 & macOS–inspired home screen for Android TV & Goo
   - **Folder Shuffle & Reddit Wallpapers**: Cycle through folders or high-res subreddits with `1–60 minute` intervals and instant "Next Wallpaper" skip.
 
 - **Live Wallpaper Engine (Local Video + Animated Effects + Android WallpaperService)**
-  - Looping, muted local MP4 wallpapers from internal storage or USB, rendered behind the launcher UI.
+  - Looping, muted local MP4 wallpapers from internal storage or USB, rendered behind the launcher UI and available in the Android system wallpaper preview.
   - Lightweight Rain, Snow, Fog, Aurora, and Embers effects, with Android system wallpaper preview support.
   - Pauses or releases playback when hidden; optimized for 1–2 GB TV boxes. Disabled by default. See [Live Wallpaper documentation](docs/live-wallpaper.md).
 - **Universal Continue Watching (Enabled by Default)**
