@@ -1874,15 +1874,22 @@ public final class Scenes {
 
         private Bitmap.Config frameBitmapConfig() {
             android.content.SharedPreferences live = getContext().getSharedPreferences("live_wallpaper", Context.MODE_PRIVATE);
-            boolean liveEnabled = !"off".equals(live.getString("mode", "off"));
+            String liveMode = live.getString("mode", "off");
+            boolean liveEnabled = !"off".equals(liveMode)
+                    && (!"video".equals(liveMode) || live.getString("video_uri", null) != null);
             return (classicClockOnlyMode || liveEnabled || CustomMedia.isMaxResolutionWallpaperEnabled(getContext()))
                     ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
         }
 
+        private String effectiveLiveWallpaperMode(Context ctx) {
+            android.content.SharedPreferences live = ctx.getSharedPreferences("live_wallpaper", Context.MODE_PRIVATE);
+            String mode = live.getString("mode", "off");
+            return "video".equals(mode) && live.getString("video_uri", null) == null ? "off" : mode;
+        }
         private String buildFrameKey(Context ctx, String sceneId, int fw, int fh) {
             int cSlot = Math.max(1, customSlotFromId(baseSceneId(sceneId)));
             return sceneId + "|" + lockScreenMode + "|" + classicClockOnlyMode + "|"
-                    + ctx.getSharedPreferences("live_wallpaper", Context.MODE_PRIVATE).getString("mode", "off") + "|"
+                    + effectiveLiveWallpaperMode(ctx) + "|"
                     + CustomMedia.isMaxResolutionWallpaperEnabled(ctx) + "|"
                     + isSmallClockEnabled(ctx) + "|"
                     + formatTime(ctx) + "|"
@@ -1962,7 +1969,8 @@ public final class Scenes {
             if (!classicClockOnlyMode) {
                 android.content.SharedPreferences live = getContext().getSharedPreferences("live_wallpaper", Context.MODE_PRIVATE);
                 String liveMode = live.getString("mode", "off");
-                boolean liveBackground = !"off".equals(liveMode);
+                boolean liveBackground = !"off".equals(liveMode)
+                        && (!"video".equals(liveMode) || live.getString("video_uri", null) != null);
                 // Let the launcher video/effects layer show through while retaining scene clock and shade.
                 if (!liveBackground) drawCenterCrop(canvas, ls.bg, w, h);
 
