@@ -11,14 +11,13 @@ import android.view.View;
 /** Small deterministic Canvas effects. No bitmaps, shaders, threads, or per-frame allocations. */
 public final class LiveWallpaperEffectsView extends View {
     private static final int PARTICLES = 30;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path path = new Path();
+    private static final Paint FRAME_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Path FRAME_PATH = new Path();
     private String mode = "off";
     private boolean running;
 
     public LiveWallpaperEffectsView(Context context) {
         super(context);
-        setLayerType(View.LAYER_TYPE_HARDWARE, null);
         setWillNotDraw(false);
     }
 
@@ -31,7 +30,8 @@ public final class LiveWallpaperEffectsView extends View {
     public void start() {
         if ("off".equals(mode)) return;
         running = true;
-        postInvalidateOnAnimation();
+        removeCallbacks(invalidateRunnable);
+        post(invalidateRunnable);
     }
 
     public void stop() {
@@ -51,12 +51,14 @@ public final class LiveWallpaperEffectsView extends View {
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         drawFrame(canvas, getWidth(), getHeight(), mode, android.os.SystemClock.uptimeMillis());
-        if (running) postDelayed(invalidateRunnable, 66L);
     }
 
     static void drawFrame(Canvas c, int w, int h, String mode, long now) {
         if (w <= 0 || h <= 0 || mode == null || "off".equals(mode)) return;
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint p = FRAME_PAINT;
+        p.reset();
+        p.setAntiAlias(true);
+        Path path = FRAME_PATH;
         float t = (now % 60000L) / 1000f;
         if ("rain".equals(mode)) {
             p.setColor(0x668CCBEE);
@@ -76,8 +78,8 @@ public final class LiveWallpaperEffectsView extends View {
         } else if ("fog".equals(mode)) {
             p.setColor(0x16DDEEFF);
             float drift = (float)Math.sin(t * .12f) * w * .12f;
-            c.drawOval(new RectF(-w * .2f + drift, h * .22f, w * .72f + drift, h * .72f), p);
-            c.drawOval(new RectF(w * .35f - drift, h * .42f, w * 1.25f - drift, h * .9f), p);
+            c.drawOval(-w * .2f + drift, h * .22f, w * .72f + drift, h * .72f, p);
+            c.drawOval(w * .35f - drift, h * .42f, w * 1.25f - drift, h * .9f, p);
         } else if ("aurora".equals(mode)) {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(Math.max(18f, w * .035f));
