@@ -35,7 +35,7 @@ public final class LiveWallpaperVideoView extends TextureView
     }
 
     public void setVideoUri(Uri uri) {
-        if (uri == null || uri.equals(videoUri)) return;
+        if (uri == null ? videoUri == null : uri.equals(videoUri)) return;
         videoUri = uri;
         releasePlayer();
         if (resumed && isAvailable()) startPlayer();
