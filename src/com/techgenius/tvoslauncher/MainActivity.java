@@ -733,6 +733,11 @@ public class MainActivity extends Activity {
         root.setBackground(null);
 
         liveVideoView = new LiveWallpaperVideoView(this);
+        liveVideoView.setOnPlaybackErrorListener(() -> {
+            getSharedPreferences("live_wallpaper", MODE_PRIVATE).edit().putString("mode", "off").apply();
+            if (wallView != null) wallView.setVisibility(View.VISIBLE);
+            if (liveEffectsView != null) liveEffectsView.setMode("off");
+        });
         root.addView(liveVideoView, match());
 
         // One ambient wallpaper for every app. It is drawn tiny and upscaled, so it is already
@@ -1444,7 +1449,7 @@ public class MainActivity extends Activity {
         try { if (rawUri != null && !rawUri.isEmpty()) uri = android.net.Uri.parse(rawUri); }
         catch (Exception ignored) {}
         boolean video = "video".equals(mode) && uri != null;
-        liveVideoView.setVideoUri(uri);
+        liveVideoView.setVideoUri(video ? uri : null);
         liveVideoView.setVisibility(video ? View.VISIBLE : View.GONE);
         wallView.setVisibility(video ? View.GONE : View.VISIBLE);
         liveEffectsView.setMode(video ? "off" : mode);
