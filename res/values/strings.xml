@@ -1789,4 +1789,5 @@
     <string name="setup_profile_pin_title" formatted="false">"Profile PIN Lock"</string>
     <string name="setup_profile_pin_set" formatted="false">"4-digit PIN set · Tap to change or remove"</string>
     <string name="setup_profile_pin_optional" formatted="false">"Optional · Protect profile switching with a PIN"</string>
+    <string name="live_wallpaper_description">Low-power animated effects for Android TV</string>
 </resources>
