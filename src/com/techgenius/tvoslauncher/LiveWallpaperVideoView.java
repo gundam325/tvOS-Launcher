@@ -19,12 +19,19 @@ public final class LiveWallpaperVideoView extends TextureView
     private Surface surface;
     private boolean resumed;
     private boolean prepared;
+    private Runnable playbackErrorListener;
 
     public LiveWallpaperVideoView(Context context) {
         super(context);
         setOpaque(true);
         setSurfaceTextureListener(this);
         setVisibility(View.GONE);
+    }
+
+    public void setOnPlaybackErrorListener(Runnable listener) { playbackErrorListener = listener; }
+
+    private void notifyPlaybackError() {
+        if (playbackErrorListener != null) playbackErrorListener.run();
     }
 
     public void setVideoUri(Uri uri) {
@@ -76,12 +83,14 @@ public final class LiveWallpaperVideoView extends TextureView
             mp.setOnErrorListener((p, what, extra) -> {
                 releasePlayer();
                 setVisibility(View.GONE);
+                notifyPlaybackError();
                 return true;
             });
             mp.prepareAsync();
         } catch (Throwable error) {
             releasePlayer();
             setVisibility(View.GONE);
+            notifyPlaybackError();
         }
     }
 
